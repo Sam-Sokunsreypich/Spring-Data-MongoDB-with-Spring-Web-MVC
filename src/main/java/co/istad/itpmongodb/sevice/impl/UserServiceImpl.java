@@ -2,13 +2,19 @@ package co.istad.itpmongodb.sevice.impl;
 
 import co.istad.itpmongodb.domain.User;
 import co.istad.itpmongodb.dto.CreateUserRequest;
+import co.istad.itpmongodb.dto.FilterDto;
 import co.istad.itpmongodb.dto.UpdateUserRequest;
 import co.istad.itpmongodb.dto.UserResponse;
 import co.istad.itpmongodb.exception.RestException;
+import co.istad.itpmongodb.filter.FilteringFactory;
 import co.istad.itpmongodb.mapper.UserMapper;
 import co.istad.itpmongodb.repository.UserRepository;
 import co.istad.itpmongodb.sevice.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -18,16 +24,32 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
     @Override
-    public List<UserResponse> findAll() {
-        List<User> users= userRepository.findAll();
-        return users.stream().map(userMapper::fromUser).toList();
+    public Page<UserResponse> filterUsers(FilterDto filter, Integer page, Integer size) {
+
+        Sort sortByName = Sort.by(Sort.Direction.ASC, "name");
+        Pageable pageable = PageRequest.of(page, size, sortByName);
+
+        Page<User> filteredUsers = userRepository.findAllWithFilter(User.class,
+                FilteringFactory.parseFromParams(filter.filter(),User.class),pageable);
+
+       return filteredUsers.map(userMapper::fromUser);
+
+    }
+
+    @Override
+    public Page<UserResponse> findAll(Integer page, Integer size) {
+
+        Sort sortByName = Sort.by(Sort.Direction.ASC, "name");
+        Pageable pageable = PageRequest.of(page, size, sortByName);
+
+        Page<User> users= userRepository.findAll(pageable);
+        return users.map(userMapper::fromUser);
     }
 
     @Override

@@ -1,12 +1,14 @@
 package co.istad.itpmongodb.controller;
 
 import co.istad.itpmongodb.dto.CreateUserRequest;
+import co.istad.itpmongodb.dto.FilterDto;
 import co.istad.itpmongodb.dto.UpdateUserRequest;
 import co.istad.itpmongodb.dto.UserResponse;
 import co.istad.itpmongodb.repository.UserRepository;
 import co.istad.itpmongodb.domain.User;
 import co.istad.itpmongodb.sevice.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,9 +20,22 @@ public class UserController {
 
     private final UserService userService;
 
+    @PostMapping("/filter")
+    public Page<UserResponse> filterUsers(
+            @RequestBody FilterDto filter,
+            @RequestParam(required = false, defaultValue = "0") int page,
+            @RequestParam(required = false, defaultValue = "25") int size
+            ){
+        return userService.filterUsers(filter,page,size);
+    }
+
     @GetMapping
-    public List<UserResponse> getUsers() {
-        return userService.findAll();
+    public Page<UserResponse> findAll(
+            @RequestParam(required = false, defaultValue = "0") int page,
+            @RequestParam(required = false, defaultValue = "25") int size
+    ) {
+
+        return userService.findAll(page, size);
     }
 
     @GetMapping("/{id}")
